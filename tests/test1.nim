@@ -120,3 +120,14 @@ suite "bug fixes":
 
   test "issue-56":
     check "a = [0]".parseString()["a"].getElems()[0].getInt() == 0
+
+  test "issue-65":
+    let toml = """
+[[a]]
+b = "c"
+[a.nested]
+d = "e"
+
+
+"""
+    check $toml.parseString() == toml
