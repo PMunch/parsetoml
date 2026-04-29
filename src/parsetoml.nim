@@ -1488,7 +1488,11 @@ proc toTomlString*(value: TomlTableRef, parents = ""): string =
       elif value.kind == TomlValueKind.Array and
            value.arrayVal.len > 0 and
            value.arrayVal[0].kind == TomlValueKind.Table:
-        let tables = value.arrayVal.map(toTomlString)
+        let tables = value.arrayVal.mapIt(
+          if it.kind == TomlValueKind.Table:
+            let fullKey = (if parents.len > 0: parents & "." else: "") & key.toKey
+            it.tableVal.toTomlString(fullKey)
+          else: it.toTomlString)
         for table in tables:
           result = result & "[[" & key & "]]\n" & table & "\n"
       else:
